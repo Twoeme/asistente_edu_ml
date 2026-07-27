@@ -8,3 +8,5 @@ pypdf
 python-dotenv
 langchain-cohere
 langgraph
+fastapi
+uvicorn
