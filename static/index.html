@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Charles - Asistente Virtual</title>
+  <link rel="stylesheet" href="/static/styles.css">
+</head>
+<body>
+  <main class="page">
+    <section class="hero">
+      <div class="hero-avatar">
+        <img src="/static/img/charles.png" alt="Charles, asistente virtual">
+      </div>
+    </section>
+
+    <section class="chat">
+      <h1>Charles te responde en tiempo real</h1>
+      <p class="intro">Escribe tu pregunta sobre Microgrades LAB y recibe respuesta en esta misma pantalla.</p>
+
+      <form id="chat-form" class="chat-form">
+        <label for="pregunta">Tu pregunta</label>
+        <div class="input-row">
+          <input
+            id="pregunta"
+            name="pregunta"
+            type="text"
+            minlength="3"
+            placeholder="Ej: Explica el arranque estrella-delta"
+            required
+          >
+          <button type="submit" id="enviar-btn">Preguntar</button>
+        </div>
+      </form>
+
+      <article id="respuesta" class="respuesta" aria-live="polite">
+        Hola, soy Charles. Cuando envies una pregunta, la respuesta aparecera aqui.
+      </article>
+    </section>
+  </main>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

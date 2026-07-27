@@ -1,15 +1,18 @@
 from __future__ import annotations
 
-import ast
-from typing import Any
-
-from langchain_core.tools import Tool
+from langchain_core.tools import StructuredTool
 from langchain_google_genai import ChatGoogleGenerativeAI
 from langgraph.prebuilt import create_react_agent
+from pydantic import BaseModel, Field
 
 from .config import GEMINI_API_KEY, GEMINI_MODEL
 from .knowledge_base import KnowledgeBase
 from .rpd import CONTACTO_COMERCIAL, prompt_sistema_rpd
+
+
+class ConsultaConocimiento(BaseModel):
+    tema: str = Field(..., description="Tema o pregunta a resolver.")
+    nivel: str = Field(default="basico", description="Nivel esperado: basico, intermedio o avanzado.")
 
 
 class AgenteOrquestador:
@@ -20,7 +23,8 @@ class AgenteOrquestador:
         self.knowledge_base = KnowledgeBase()
         self.llm = ChatGoogleGenerativeAI(api_key=GEMINI_API_KEY, model=GEMINI_MODEL)
         self.tools = [
-            Tool(
+            StructuredTool.from_function(
+                args_schema=ConsultaConocimiento,
                 name="HerramientaConocimiento",
                 func=self.resolver_conocimiento,
                 description=(
@@ -33,25 +37,9 @@ class AgenteOrquestador:
         ]
         self.agente = create_react_agent(self.llm, self.tools, prompt=prompt_sistema_rpd())
 
-    def _normalizar_entrada(self, accion: Any) -> dict[str, Any]:
-        if isinstance(accion, dict):
-            datos = accion
-        else:
-            try:
-                datos = ast.literal_eval(accion)
-            except Exception:
-                datos = {"tema": str(accion)}
-
-        if not isinstance(datos, dict):
-            return {"tema": str(datos), "nivel": "basico"}
-        if "nivel" not in datos:
-            datos["nivel"] = "basico"
-        return datos
-
-    def resolver_conocimiento(self, accion: Any) -> str:
-        datos = self._normalizar_entrada(accion)
-        tema = str(datos.get("tema", "")).strip()
-        nivel = str(datos.get("nivel", "basico")).strip() or "basico"
+    def resolver_conocimiento(self, tema: str, nivel: str = "basico") -> str:
+        tema = str(tema).strip()
+        nivel = str(nivel).strip() or "basico"
 
         if not tema:
             return "Error: debes enviar la clave 'tema' con el tema o pregunta a resolver."
@@ -72,4 +60,3 @@ class AgenteOrquestador:
             f"Pregunta: {tema}\n"
             f"Para soporte especializado, contacta a: {CONTACTO_COMERCIAL}"
         )
-
