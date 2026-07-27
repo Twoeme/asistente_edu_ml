@@ -1,16 +1,12 @@
-from orquestador import AgenteOrquestador
+from pathlib import Path
+import sys
 
-def main():
-    agente = AgenteOrquestador()
+SRC_DIR = Path(__file__).resolve().parent / "src"
+if str(SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(SRC_DIR))
 
-    # Ejecutar el agente con un ejemplo de entrada
-    pregunta = "Explica  un tema en nivel basico."
-    respuesta_final = agente.agente.invoke({"messages": [("user", pregunta)]})
-    mensajes = respuesta_final.get("messages", [])
-    if mensajes:
-        print(mensajes[-1].content)
-    else:
-        print(respuesta_final)
+from microgrades_agent.cli import main
+
 
 if __name__ == "__main__":
     main()
