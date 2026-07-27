@@ -1,7 +1,10 @@
-import os
-from dotenv import load_dotenv
+from pathlib import Path
+import sys
 
-load_dotenv()
+SRC_DIR = Path(__file__).resolve().parent / "src"
+if str(SRC_DIR) not in sys.path:
+    sys.path.insert(0, str(SRC_DIR))
 
-GEMINI_API_KEY = os.getenv("GEMINI_API_KEY")
-COHERE_API_KEY = os.getenv("COHERE_API_KEY")
+from microgrades_agent.config import GEMINI_API_KEY
+
+COHERE_API_KEY = None

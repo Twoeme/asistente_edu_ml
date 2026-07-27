@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import argparse
+
 from microgrades_agent.orchestrator import AgenteOrquestador
 
 
@@ -12,7 +14,20 @@ def ejecutar_pregunta(orquestador: AgenteOrquestador, pregunta: str) -> str:
 
 
 def main() -> None:
-    orquestador = AgenteOrquestador()
+    parser = argparse.ArgumentParser(description="Agente Microgrades LAB")
+    parser.add_argument("--pregunta", type=str, help="Pregunta unica para modo no interactivo.")
+    args = parser.parse_args()
+
+    try:
+        orquestador = AgenteOrquestador()
+    except ValueError as error:
+        print(error)
+        return
+
+    if args.pregunta:
+        print(ejecutar_pregunta(orquestador, args.pregunta))
+        return
+
     print("Agente Microgrades LAB listo. Escribe tu pregunta ('salir' para terminar).")
     while True:
         pregunta = input("> ").strip()
@@ -27,4 +42,3 @@ def main() -> None:
 
 if __name__ == "__main__":
     main()
-
