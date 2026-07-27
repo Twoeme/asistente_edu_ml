@@ -56,35 +56,28 @@ Este proyecto implementa un agente inteligente para Microgrades LAB y el Challen
    - Navega a `http://127.0.0.1:8000/`
    - Escribe la pregunta en el formulario y recibiras la respuesta en pantalla.
 
-### Solución rápida a errores comunes de FastAPI
-- **Error:** `No module named 'fastapi'` o `No module named 'uvicorn'`
-  - Verifica que estés en el entorno virtual activo.
-  - Reinstala dependencias con:
-    ```bash
-    python -m pip install -r requirements.txt
-    ```
-- **Error:** `No module named 'microgrades_agent'`
-  - Asegúrate de ejecutar el comando con `--app-dir src` como aparece arriba.
+## 5. Vista gráfica de la aplicación
+![Interfaz web de Charles respondiendo en tiempo real](docs/img/interfaz_web_charles.png)
 
-## 5. Evidencia de despliegue OCI
+## 6. Evidencia de despliegue OCI
 - Error observado al intentar crear la instancia:
   - `Error de API: Capacidad insuficiente en la unidad VM.Standard.A1.Flex en el dominio de disponibilidad AD-1. Cree la instancia en otro dominio de disponibilidad o vuelva a intentarlo más tarde.`
 - Evidencia:
   ![Error de capacidad OCI](docs/img/ocid_error_capacidad.png)
 
-## 6. Ejemplos de preguntas
+## 7. Ejemplos de preguntas
 - ¿Qué prácticas incluye Microgrades LAB?
 - Explica el arranque estrella-delta de un motor trifásico.
 - ¿Qué componentes de conectividad tiene el controlador AMP1-E?
 - ¿Qué elementos obligatorios debe tener una entrega del Challenge Alura Agente?
 
-## 7. Ejemplos de respuestas
+## 8. Ejemplos de respuestas
 - **Respuesta basada en RAG**:
   - `[RAG] Respuesta: El arranque estrella-delta reduce la corriente inicial del motor... Fuentes: Arranque estrella-delta de un motor eléctrico trifásico.pdf`
 - **Respuesta sin evidencia documental suficiente**:
   - `[SIN_EVIDENCIA_DOCUMENTAL] No encontré evidencia suficiente en los documentos PDF/CSV disponibles para responder con fidelidad.`
 
-## 8. Estructura nueva agregada
+## 9. Estructura nueva agregada
 ```text
 static/
   app.js
