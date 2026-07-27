@@ -1,142 +1,61 @@
-# Asistente Microgrades LAB + Challenge Alura Agente
+## Documentación (README)
 
-Agente inteligente basado en RAG (PDF/CSV) para soporte tecnico-pedagogico de Microgrades LAB, alineado al RPD del proyecto y preparado para ejecucion local o despliegue en OCI.
+### 1. Descripción general del proyecto
+Este proyecto implementa un agente inteligente para Microgrades LAB y el Challenge Alura Agente. El agente responde preguntas técnicas y pedagógicas usando una base documental (PDF/CSV) mediante RAG, siguiendo las directrices definidas en el RPD.
 
-## Objetivo
+### 2. Arquitectura de la solución implementada
+- **CLI (`main.py` + `src/microgrades_agent/cli.py`)**: punto de entrada para uso interactivo o pregunta única.
+- **Orquestador (`src/microgrades_agent/orchestrator.py`)**: coordina el agente, herramientas y reglas de respuesta.
+- **RAG (`src/microgrades_agent/knowledge_base.py`)**:
+  - Carga documentos PDF/CSV desde `datos/`.
+  - Divide en fragmentos (chunks).
+  - Genera embeddings y almacena en Chroma.
+  - Recupera contexto relevante para responder.
+- **Reglas RPD (`src/microgrades_agent/rpd.py`)**: inyecta lineamientos obligatorios de comportamiento.
+- **API (`src/microgrades_agent/api.py`)**: expone endpoints HTTP para despliegue (`/health`, `/preguntar`).
 
-Este proyecto cumple con los entregables del Challenge Alura Agente:
-
-1. Repositorio GitHub organizado.
-2. README completo con arquitectura, uso y despliegue.
-3. Agente funcional con lectura de documentos PDF/CSV.
-4. Preparacion para evidencia de despliegue en OCI (API + Docker).
-
-## Estructura del proyecto
-
-```text
-.
-|-- datos/                         # Base documental (PDF/CSV)
-|-- docs/
-|   `-- RPD/
-|       `-- rpd_microgrades_alura.md
-|-- src/
-|   `-- microgrades_agent/
-|       |-- api.py                # API FastAPI para despliegue
-|       |-- cli.py                # Modo consola
-|       |-- config.py             # Variables de entorno y rutas
-|       |-- knowledge_base.py     # Carga PDF/CSV + vectorstore + RAG
-|       |-- orchestrator.py       # Agente principal
-|       `-- rpd.py                # Directrices RPD para el sistema
-|-- main.py                       # Entry point local
-|-- requirements.txt
-|-- Dockerfile
-`-- .env.example
-```
-
-## Tecnologias
-
-- Python 3.13+
-- LangChain + LangGraph
-- Gemini (Chat + Embeddings)
+### 3. Tecnologías y herramientas utilizadas
+- Python
+- LangChain
+- LangGraph
+- Google Gemini (LLM + embeddings)
 - ChromaDB
-- FastAPI + Uvicorn
+- FastAPI
+- Uvicorn
+- PyPDF
 
-## Configuracion local
+### 4. Instrucciones para ejecutar el proyecto
+1. Crear y activar entorno virtual.
+2. Instalar dependencias:
+   ```bash
+   pip install -r requirements.txt
+   ```
+3. Crear `.env` basado en `.env.example` y configurar:
+   ```env
+   GEMINI_API_KEY=tu_api_key
+   ```
+4. Ejecutar en modo CLI:
+   ```bash
+   python main.py
+   ```
+5. Ejecutar API:
+   ```bash
+   uvicorn microgrades_agent.api:app --app-dir src --host 0.0.0.0 --port 8000
+   ```
+6. Comprobación de OCI/OCID (evidencia de bloqueo por capacidad):
+   - Error observado al intentar crear la instancia:
+     - `Error de API: Capacidad insuficiente en la unidad VM.Standard.A1.Flex en el dominio de disponibilidad AD-1. Cree la instancia en otro dominio de disponibilidad o vuelva a intentarlo más tarde.`
+   - Evidencia:
+     ![Error de capacidad OCID/OCI](docs/img/ocid_error_capacidad.png)
 
-### 1) Crear y activar entorno virtual
+### 5. Ejemplos de preguntas que el agente puede responder
+- ¿Qué prácticas incluye Microgrades LAB?
+- Explica el arranque estrella-delta de un motor trifásico.
+- ¿Qué componentes de conectividad tiene el controlador AMP1-E?
+- ¿Qué elementos obligatorios debe tener una entrega del Challenge Alura Agente?
 
-**Windows**
-
-```powershell
-python -m venv .venv
-.\.venv\Scripts\activate
-```
-
-**Mac/Linux**
-
-```bash
-python3 -m venv .venv
-source .venv/bin/activate
-```
-
-### 2) Instalar dependencias
-
-```bash
-pip install -r requirements.txt
-```
-
-### 3) Configurar variables de entorno
-
-```bash
-cp .env.example .env
-```
-
-En `.env`, define como minimo:
-
-```env
-GEMINI_API_KEY=tu_api_key_aqui
-```
-
-## Ejecucion
-
-### Modo interactivo (CLI)
-
-```bash
-python main.py
-```
-
-### Modo una sola pregunta
-
-```bash
-python main.py --pregunta "Explica el arranque estrella-delta"
-```
-
-### API local
-
-```bash
-uvicorn microgrades_agent.api:app --app-dir src --host 0.0.0.0 --port 8000
-```
-
-Endpoints:
-
-- `GET /health`
-- `POST /preguntar`
-
-Ejemplo:
-
-```bash
-curl -X POST "http://localhost:8000/preguntar" ^
-  -H "Content-Type: application/json" ^
-  -d "{\"pregunta\":\"Que practicas incluye Microgrades LAB?\"}"
-```
-
-## Comportamiento del agente (segun RPD)
-
-- Prioriza evidencia documental en `datos/` (PDF/CSV).
-- Si no hay evidencia suficiente, lo informa y remite a contacto comercial.
-- Mantiene tono tecnico-pedagogico y estructura clara.
-- No inventa especificaciones no soportadas por los documentos.
-
-## Despliegue en OCI (recomendado con contenedor)
-
-1. Construir imagen:
-
-```bash
-docker build -t microgrades-agent:latest .
-```
-
-2. Probar localmente:
-
-```bash
-docker run --rm -p 8000:8000 --env-file .env microgrades-agent:latest
-```
-
-3. Publicar en un registry (OCIR u otro) y desplegar en OCI (Container Instance o Compute).
-4. Configurar variable `GEMINI_API_KEY` en el servicio desplegado.
-5. Validar `GET /health` y guardar evidencia (URL publica o captura), como pide el challenge.
-
-## Ejemplos de preguntas para demo
-
-- "Explica el procedimiento de arranque en cascada."
-- "Que componentes de conectividad tiene el controlador AMP1-E?"
-- "Como verificar si mi entrega del challenge cumple los 4 obligatorios?"
+### 6. Ejemplos de respuestas generadas por el agente
+- **Respuesta basada en RAG**:
+  - `[RAG] Respuesta: El arranque estrella-delta reduce la corriente inicial del motor... Fuentes: Arranque estrella-delta de un motor eléctrico trifásico.pdf`
+- **Respuesta sin evidencia documental suficiente**:
+  - `[SIN_EVIDENCIA_DOCUMENTAL] No encontré evidencia suficiente en los documentos PDF/CSV disponibles para responder con fidelidad.`

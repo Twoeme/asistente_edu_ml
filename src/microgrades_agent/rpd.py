@@ -4,7 +4,7 @@ from pathlib import Path
 
 from .config import RPD_PATH
 
-CONTACTO_COMERCIAL = "comercial@tecvolucion.net (Adriana Mejia)"
+CONTACTO_COMERCIAL = "equipo de soporte del proyecto"
 
 
 def cargar_rpd(path: Path | None = None) -> str:
@@ -33,4 +33,3 @@ Directrices obligatorias:
 RPD de referencia:
 {rpd}
 """.strip()
-
